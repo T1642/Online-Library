@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if show_all_users %}Все книги{% else %}Мои книги{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="text-shadow">
+    {% if show_all_users %}Все книги{% else %}Мои книги{% endif %}
+  </h2>
+  {% if not show_all_users %}
+    <div class="btn-group">
+      <a href="{% url 'books:book_create' %}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Добавить книгу
+      </a>
+      <a href="{% url 'books:tag_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-tag"></i> Управление тегами
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+<form method="get" class="row g-2 mb-4 p-3 bg-white rounded shadow-sm">
+  <div class="col-md-3">
+    <label class="form-label">Поиск</label>
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Название, автор, ISBN...">
+  </div>
+  <div class="col-md-2">
+    <label class="form-label">Жанр</label>
+    <input type="text" name="genre" value="{{ genre }}" class="form-control" placeholder="Жанр">
+  </div>
+  <div class="col-md-2">
+    <label class="form-label">Статус</label>
+    <select name="status" class="form-select">
+      <option value="">Все</option>
+      <option value="read" {% if status == "read" %}selected{% endif %}>Прочитанные</option>
+      <option value="unread" {% if status == "unread" %}selected{% endif %}>Непрочитанные</option>
+    </select>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Тег</label>
+    <select name="tag" class="form-select">
+      <option value="">Все теги</option>
+      {% for tag in tags %}
+        <option value="{{ tag.id }}" {% if tag_id == tag.id|stringformat:"s" %}selected{% endif %}>
+          {{ tag.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-flex align-items-end">
+    <button type="submit" class="btn btn-primary w-100">Применить</button>
+  </div>
+</form>
+
+{% if page_obj.object_list %}
+  <div class="row g-3">
+    {% for book in page_obj.object_list %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card book-card h-100 shadow-sm">
+          {% if book.cover_image %}
+            <img src="{{ book.cover_image.url }}" class="card-img-top book-cover" alt="{{ book.title }}">
+          {% else %}
+            <div class="book-cover-placeholder">
+              <i class="bi bi-book"></i>
+            </div>
+          {% endif %}
+          <div class="card-body">
+            <h5 class="card-title">{{ book.title }}</h5>
+            <p class="card-text text-muted mb-2">
+              <strong>Автор:</strong> {{ book.author }}
+              {% if show_all_users %}
+                <br>
+                <small class="text-muted">Добавил: {{ book.user.username }}</small>
+              {% endif %}
+            </p>
+            {% if book.genre %}
+              <p class="card-text">
+                <small class="text-muted">Жанр: {{ book.genre }}</small>
+              </p>
+            {% endif %}
+            {% if not show_all_users and not book.is_public %}
+              <p class="card-text mb-1">
+                <span class="badge text-bg-warning text-dark">Видна только вам</span>
+              </p>
+            {% endif %}
+            {% if book.tags.all %}
+              <div class="mb-2">
+                {% for tag in book.tags.all %}
+                  <span class="badge tag-badge" style="background-color: {{ tag.color }}; color: white;">
+                    {{ tag.name }}
+                  </span>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <div class="d-flex justify-content-between align-items-center">
+              {% if book.is_read_for_user %}
+                <span class="badge text-bg-success">Прочитана</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Не прочитана</span>
+              {% endif %}
+              <a href="{% url 'books:book_detail' book.pk %}" class="btn btn-sm btn-outline-primary">
+                Подробнее
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <nav class="mt-4">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&genre={{ genre }}&status={{ status }}&tag={{ tag_id }}">«</a>
+        </li>
+      {% endif %}
+      <li class="page-item disabled">
+        <span class="page-link">
+          Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+        </span>
+      </li>
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&genre={{ genre }}&status={{ status }}&tag={{ tag_id }}">»</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+{% else %}
+  <div class="alert alert-info text-center">
+    <h4>Книг пока нет</h4>
+    <p>Добавьте первую книгу в вашу библиотеку!</p>
+    <a href="{% url 'books:book_create' %}" class="btn btn-success">Добавить книгу</a>
+  </div>
+{% endif %}
+{% endblock %}

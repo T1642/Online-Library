@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if object %}Редактировать книгу{% else %}Добавить книгу{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <h2 class="mb-4">
+      {% if object %}Редактировать книгу{% else %}Добавить книгу{% endif %}
+    </h2>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="{{ form.title.id_for_label }}" class="form-label">Название *</label>
+          {{ form.title }}
+          {% if form.title.errors %}
+            <div class="text-danger">{{ form.title.errors }}</div>
+          {% endif %}
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="{{ form.author.id_for_label }}" class="form-label">Автор *</label>
+          {{ form.author }}
+          {% if form.author.errors %}
+            <div class="text-danger">{{ form.author.errors }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="{{ form.genre.id_for_label }}" class="form-label">Жанр</label>
+          {{ form.genre }}
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="{{ form.pages.id_for_label }}" class="form-label">Количество страниц</label>
+          {{ form.pages }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="{{ form.isbn.id_for_label }}" class="form-label">ISBN</label>
+        {{ form.isbn }}
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="{{ form.started_reading.id_for_label }}" class="form-label">Начало чтения</label>
+          {{ form.started_reading }}
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="{{ form.finished_reading.id_for_label }}" class="form-label">Окончание чтения</label>
+          {{ form.finished_reading }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="{{ form.description.id_for_label }}" class="form-label">Описание</label>
+        {{ form.description }}
+      </div>
+
+      <div class="mb-3 form-check">
+        {{ form.is_public }}
+        <label class="form-check-label" for="{{ form.is_public.id_for_label }}">
+          Видна всем пользователям
+        </label>
+      </div>
+
+      <div class="mb-3">
+        <label for="{{ form.cover_image.id_for_label }}" class="form-label">Обложка</label>
+        {{ form.cover_image }}
+        {% if object and object.cover_image %}
+          <div class="mt-2">
+            <small class="text-muted">Текущая обложка:</small><br>
+            <img src="{{ object.cover_image.url }}" alt="Обложка" class="img-thumbnail mt-1" style="max-width: 150px;">
+          </div>
+        {% endif %}
+        {% if form.cover_image.help_text %}
+          <div class="form-text">{{ form.cover_image.help_text }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label for="{{ form.tags.id_for_label }}" class="form-label">Теги</label>
+        {{ form.tags }}
+        <div class="form-text">Удерживайте Ctrl (Cmd на Mac) для выбора нескольких тегов</div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+          {% if object %}Сохранить изменения{% else %}Добавить книгу{% endif %}
+        </button>
+        <a href="{% url 'books:book_list' %}" class="btn btn-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+  // Превью обложки
+  document.getElementById('{{ form.cover_image.id_for_label }}').addEventListener('change', function(e) {
+    if (e.target.files && e.target.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const preview = document.getElementById('coverPreview');
+        if (preview) {
+          preview.src = e.target.result;
+          preview.style.display = 'block';
+        } else {
+          const img = document.createElement('img');
+          img.id = 'coverPreview';
+          img.src = e.target.result;
+          img.className = 'img-thumbnail mt-2';
+          img.style.maxWidth = '150px';
+          e.target.parentNode.appendChild(img);
+        }
+      };
+      reader.readAsDataURL(e.target.files[0]);
+    }
+  });
+</script>
+{% endblock %}
+{% endblock %}

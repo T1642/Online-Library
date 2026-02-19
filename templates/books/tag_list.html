@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Теги{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="text-shadow">Теги</h2>
+  <a href="{% url 'books:tag_create' %}" class="btn btn-success">
+    <i class="bi bi-plus-circle"></i> Создать тег
+  </a>
+</div>
+
+{% if tags %}
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>Цвет</th>
+        <th>Название</th>
+        <th>Используется в книгах</th>
+        <th class="text-end">Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tag in tags %}
+        <tr>
+          <td>
+            <span class="badge" style="background-color: {{ tag.color }};">&nbsp;&nbsp;&nbsp;</span>
+          </td>
+          <td>{{ tag.name }}</td>
+          <td>{{ tag.books.count }}</td>
+          <td class="text-end">
+            <a href="{% url 'books:tag_update' tag.pk %}" class="btn btn-sm btn-outline-primary">
+              Изменить
+            </a>
+            <form method="post"
+                  action="{% url 'books:tag_delete' tag.pk %}"
+                  class="d-inline"
+                  onsubmit="return confirm('Удалить тег? Он будет удалён из всех книг.');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger">
+                Удалить
+              </button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <div class="alert alert-info">
+    Тегов пока нет. Создайте первый тег.
+  </div>
+{% endif %}
+{% endblock %}
+

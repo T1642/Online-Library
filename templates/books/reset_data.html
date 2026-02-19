@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Сброс данных{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card border-danger">
+      <div class="card-body">
+        <h3 class="card-title text-danger">Полная очистка данных</h3>
+        <p>
+          Эта операция <strong>безвозвратно удалит</strong>:
+        </p>
+        <ul>
+          <li>все книги и файлы книг;</li>
+          <li>все теги;</li>
+          <li>все отзывы;</li>
+          <li>всех пользователей, кроме суперпользователей.</li>
+        </ul>
+        <p>
+          Используйте только в тестовой/учебной среде.
+        </p>
+        <form method="post" onsubmit="return confirm('Вы уверены, что хотите полностью очистить данные? Это нельзя отменить.');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Очистить все данные</button>
+          <a href="{% url 'books:book_list' %}" class="btn btn-secondary ms-2">Отмена</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

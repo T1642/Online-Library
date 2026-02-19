@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Удалить тег{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title mb-3">Удалить тег</h3>
+        <p>Вы уверены, что хотите удалить тег <strong>{{ tag.name }}</strong>?</p>
+        <p class="text-muted">
+          Тег будет удалён из всех книг, где он используется.
+        </p>
+        <form method="post">
+          {% csrf_token %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Удалить</button>
+            <a href="{% url 'books:tag_list' %}" class="btn btn-secondary">Отмена</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

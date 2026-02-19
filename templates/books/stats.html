@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Статистика{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 text-shadow">Статистика по моей библиотеке</h2>
+
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="card stat-card text-bg-light mb-3">
+      <div class="card-body text-center">
+        <h5 class="card-title">Всего книг</h5>
+        <p class="card-text display-4 fw-bold">{{ total_books }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card text-bg-success mb-3">
+      <div class="card-body text-center">
+        <h5 class="card-title">Прочитано</h5>
+        <p class="card-text display-4 fw-bold">{{ read_books }}</p>
+        {% if total_books > 0 %}
+          {% widthratio read_books total_books 100 as read_percent %}
+          <small class="text-white-50">{{ read_percent }}%</small>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card text-bg-secondary mb-3">
+      <div class="card-body text-center">
+        <h5 class="card-title">Непрочитано</h5>
+        <p class="card-text display-4 fw-bold">{{ unread_books }}</p>
+        {% if total_books > 0 %}
+          {% widthratio unread_books total_books 100 as unread_percent %}
+          <small class="text-white-50">{{ unread_percent }}%</small>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <h4 class="mb-3">Предпочитаемые жанры</h4>
+    {% if genres_stats %}
+      <div class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead>
+            <tr>
+              <th>Жанр</th>
+              <th>Количество книг</th>
+              <th>Процент</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in genres_stats %}
+              <tr>
+                <td><strong>{{ row.genre }}</strong></td>
+                <td>{{ row.count }}</td>
+                <td>
+                  <div class="progress" style="height: 20px;">
+                    <div class="progress-bar" role="progressbar" style="width: {% widthratio row.count total_books 100 %}%">
+                      {% widthratio row.count total_books 100 %}%
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-info">
+        <p>Жанры пока не указаны. Добавьте несколько книг с заполненным полем «Жанр».</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-6">
+    <h4 class="mb-3">Популярные теги</h4>
+    {% if tags_stats %}
+      <div class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead>
+            <tr>
+              <th>Тег</th>
+              <th>Количество книг</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tag in tags_stats %}
+              <tr>
+                <td>
+                  <span class="badge tag-badge" style="background-color: {{ tag.color }}; color: white;">
+                    {{ tag.name }}
+                  </span>
+                </td>
+                <td>{{ tag.count }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-info">
+        <p>Теги пока не используются. Создайте теги и добавьте их к книгам.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="mt-4">
+  <a href="{% url 'books:book_list' %}" class="btn btn-primary">Вернуться к списку книг</a>
+</div>
+{% endblock %}

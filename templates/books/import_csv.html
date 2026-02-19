@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Импорт книг из CSV{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <h2 class="mb-4">Импорт книг из CSV файла</h2>
+    
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Формат CSV файла</h5>
+        <p>CSV файл должен содержать следующие колонки:</p>
+        <ul>
+          <li><strong>title</strong> - Название книги (обязательно)</li>
+          <li><strong>author</strong> - Автор (обязательно)</li>
+          <li><strong>genre</strong> - Жанр (необязательно)</li>
+          <li><strong>pages</strong> - Количество страниц (необязательно)</li>
+          <li><strong>description</strong> - Описание (необязательно)</li>
+          <li><strong>is_read</strong> - Прочитана (Да/Нет) (необязательно)</li>
+          <li><strong>isbn</strong> - ISBN (необязательно)</li>
+          <li><strong>started_reading</strong> - Начало чтения (YYYY-MM-DD) (необязательно)</li>
+          <li><strong>finished_reading</strong> - Окончание чтения (YYYY-MM-DD) (необязательно)</li>
+          <li><strong>tags</strong> - Теги через запятую (необязательно)</li>
+        </ul>
+        <p class="text-muted">
+          <small>Пример: title,author,genre,pages,is_read<br>
+          "Война и мир","Лев Толстой","Классика",1225,"Да"</small>
+        </p>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="{{ form.csv_file.id_for_label }}" class="form-label">{{ form.csv_file.label }}</label>
+        {{ form.csv_file }}
+        {% if form.csv_file.help_text %}
+          <div class="form-text">{{ form.csv_file.help_text }}</div>
+        {% endif %}
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Импортировать</button>
+        <a href="{% url 'books:book_list' %}" class="btn btn-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
