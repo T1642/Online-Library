@@ -39,8 +39,8 @@
 1. Клонируйте или скопируйте проект в папку (`librery2`).
 2. Создайте и активируйте виртуальное окружение (если ещё не активировано):
    ```
-   python -m venv .venv
-   .venv\Scripts\Activate
+   python -m venv venv
+   venv\Scripts\Activate
    ```
 
 3. Установите зависимости:
